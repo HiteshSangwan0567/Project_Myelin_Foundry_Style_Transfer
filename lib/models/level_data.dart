@@ -193,7 +193,7 @@ class LevelData {
       final archetype = _archetypeFor(i, isBoss);
       final hp = 260 + (i * 28) + (isBoss ? 140 : 0);
       final dmg = 8 + (i ~/ 2) + (isBoss ? 4 : 0);
-      final aggression = (0.45 + (i * 0.011)).clamp(0.45, 0.96);
+      final aggression = (0.25 + (i * 0.011)).clamp(0.25, 0.78);
       final scale = archetype == EnemyArchetype.ironBrute
           ? 1.18
           : (isBoss ? 1.08 : 0.96);

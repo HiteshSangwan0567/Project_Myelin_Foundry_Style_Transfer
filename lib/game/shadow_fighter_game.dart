@@ -124,8 +124,7 @@ class ShadowFighterGame extends FlameGame with KeyboardEvents {
       ..stance = selectedPower
       ..position = Vector2(w * 0.24, _groundY);
 
-    final enemyBaseDmg =
-        math.max((playerBaseDmg * 1.5).round(), (levelData.enemyDamage * 1.5).round());
+    final enemyBaseDmg = playerBaseDmg;
 
     enemy = FighterComponent(
       isPlayer: false,
@@ -139,7 +138,7 @@ class ShadowFighterGame extends FlameGame with KeyboardEvents {
           ? const Color(0xFFFF5252)
           : const Color(0xFF90CAF9),
       scaleMultiplier: levelData.enemyScale,
-      moveSpeed: 175.0 + levelData.levelNumber * 1.2,
+      moveSpeed: 148.0 + levelData.levelNumber * 0.9,
     )
       ..facingRight = false
       ..position = Vector2(w * 0.76, _groundY);

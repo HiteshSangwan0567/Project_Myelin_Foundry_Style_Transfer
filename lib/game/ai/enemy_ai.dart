@@ -4,9 +4,9 @@ import '../components/fighter_component.dart';
 class EnemyAI {
   EnemyAI({required this.aggression});
 
-  final double aggression; // 0.45 .. 0.96
+  final double aggression; // 0.25 .. 0.78
   final math.Random _rng = math.Random();
-  double _decisionCooldown = 0.25;
+  double _decisionCooldown = 0.45;
   bool _wantsBlock = false;
 
   void update(double dt, FighterComponent enemy, FighterComponent player) {
@@ -23,7 +23,7 @@ class EnemyAI {
     _decisionCooldown -= dt;
     if (_decisionCooldown > 0) {
       enemy.setBlocking(_wantsBlock);
-      if (!_wantsBlock && distance > 82) {
+      if (!_wantsBlock && distance > 86) {
         enemy.setMoveInput(dx >= 0 ? 1.0 : -1.0);
       } else {
         enemy.setMoveInput(0);
@@ -31,33 +31,34 @@ class EnemyAI {
       return;
     }
 
-    // Stronger, sharper tactical decision cadence
-    _decisionCooldown = 0.30 + (1.0 - aggression) * 0.35;
+    // Milder, fair tactical decision cadence
+    _decisionCooldown = 0.50 + (1.0 - aggression) * 0.55;
     _wantsBlock = false;
 
-    // Unleash Shadow Surge immediately when charged and in range
+    // Occasionally use Shadow Surge when charged
     if (enemy.chi >= 100 &&
         enemy.shadowSurgeCooldown <= 0 &&
-        distance <= 155) {
+        distance <= 145 &&
+        _rng.nextDouble() < aggression * 0.65) {
       enemy.setBlocking(false);
       enemy.startShadowSurge();
       return;
     }
 
-    // React defensively if player is mid-attack nearby
+    // Moderate defensive reaction
     final playerAttacking = player.state == FighterState.lightAttack ||
         player.state == FighterState.heavyAttack ||
         player.state == FighterState.kick ||
         player.state == FighterState.shadowSurge;
 
-    if (playerAttacking && distance < 130) {
+    if (playerAttacking && distance < 120) {
       final roll = _rng.nextDouble();
-      if (roll < aggression * 0.68) {
+      if (roll < aggression * 0.42) {
         _wantsBlock = true;
         enemy.setBlocking(true);
         enemy.setMoveInput(0);
         return;
-      } else if (roll < aggression * 0.88) {
+      } else if (roll < aggression * 0.58) {
         enemy.dash(dx >= 0 ? -1.0 : 1.0);
         return;
       }
@@ -66,8 +67,7 @@ class EnemyAI {
     enemy.setBlocking(false);
 
     if (distance > 96) {
-      // Aggressive gap-closing with dashes
-      if (_rng.nextDouble() < aggression * 0.42) {
+      if (_rng.nextDouble() < aggression * 0.20) {
         enemy.dash(dx >= 0 ? 1.0 : -1.0);
       } else {
         enemy.setMoveInput(dx >= 0 ? 1.0 : -1.0);
@@ -75,21 +75,17 @@ class EnemyAI {
       return;
     }
 
-    // Within melee range — rotate through all available moves respecting 5s cooldowns
+    // Within melee range — balanced strike rotation respecting 2s cooldowns
     enemy.setMoveInput(0);
     final attackRoll = _rng.nextDouble();
-    if (attackRoll < aggression * 0.48 && enemy.heavyAttackCooldown <= 0) {
-      enemy.startHeavyAttack();
-    } else if (attackRoll < aggression * 0.78 &&
-        enemy.lightAttackCooldown <= 0) {
+    if (attackRoll < aggression * 0.45 && enemy.lightAttackCooldown <= 0) {
       enemy.startLightAttack();
-    } else if (enemy.kickCooldown <= 0) {
+    } else if (attackRoll < aggression * 0.72 && enemy.kickCooldown <= 0) {
       enemy.startKick();
-    } else if (enemy.lightAttackCooldown <= 0) {
-      enemy.startLightAttack();
-    } else if (enemy.heavyAttackCooldown <= 0) {
+    } else if (attackRoll < aggression * 0.90 &&
+        enemy.heavyAttackCooldown <= 0) {
       enemy.startHeavyAttack();
-    } else if (_rng.nextDouble() < 0.30) {
+    } else if (_rng.nextDouble() < 0.25) {
       enemy.jump();
     }
   }

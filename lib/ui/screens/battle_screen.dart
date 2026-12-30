@@ -169,7 +169,9 @@ class _BattleScreenState extends State<BattleScreen> {
                               strength: eStr,
                               color: const Color(0xFFEF5350),
                               alignRight: true,
-                              roleTag: widget.levelData.isBoss ? 'BOSS' : 'FOE',
+                              roleTag: widget.levelData.isBoss
+                                  ? 'BOSS 1.25X'
+                                  : 'FOE 1.25X',
                             ),
                           ),
                         ),

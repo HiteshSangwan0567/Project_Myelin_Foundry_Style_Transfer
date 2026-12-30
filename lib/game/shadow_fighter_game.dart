@@ -124,7 +124,7 @@ class ShadowFighterGame extends FlameGame with KeyboardEvents {
       ..stance = selectedPower
       ..position = Vector2(w * 0.24, _groundY);
 
-    final enemyBaseDmg = playerBaseDmg;
+    final enemyBaseDmg = (playerBaseDmg * 1.25).round();
 
     enemy = FighterComponent(
       isPlayer: false,
